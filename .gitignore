@@ -1,0 +1,31 @@
+# Only track source code, public examples and project documentation.
+*
+!*/
+!*.py
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/lab11/classes.txt
+!/lab11/config.yaml
+!/lab16/config/*.example.yaml
+
+# Local SDK adapters and data remain private.
+/lab08/main.py
+/lab12/camera_utils.py
+.venv/
+venv/
+__pycache__/
+.vscode/
+.idea/
+models/
+logs/
+calib_data/
+dataset/
+raw_data/
+data/
+images/
+results/
+runs/
+处理结果/

@@ -1,0 +1,6 @@
+# 相对当前 YAML 文件的子集路径
+train: dataset/train/images
+val: dataset/val/images
+test: dataset/test/images
+nc: 4
+names: [red_cube, green_cube, blue_cube, yellow_cube]

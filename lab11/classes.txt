@@ -1,0 +1,4 @@
+red_cube
+green_cube
+blue_cube
+yellow_cube

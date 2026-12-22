@@ -1,0 +1,57 @@
+# Lab16 具身智能综合抓取系统配置（长度单位统一为 mm）
+
+paths:
+  lab2_dir: "../lab02"
+  lab11_model: "../lab11/runs/segment/train/weights/best.pt"
+  lab12_dir: "../lab12"
+  hand_eye_file: "config/hand_eye.yaml"
+
+voice:
+  whisper_model: "medium"
+  llm_model: "qwen3.5:0.8b"
+  ollama_url: "http://127.0.0.1:11434"
+  min_audio_peak: 0.001         # 音量过小时自动提示重说，避免误识别
+
+camera:
+  color_resolution: [1280, 720]
+  depth_resolution: [1280, 800]
+  fps: 30
+  align_mode: "HW"              # 优先硬件 D2C 对齐（与标定一致，不支持时自动退回 SW）
+  min_depth_mm: 200.0
+  max_depth_mm: 1500.0
+  warmup_frames: 5
+  flush_frames: 2               # 每次按空格拍图前先丢弃队列里的 2 帧旧画面
+
+vision:
+  conf_threshold: 0.45
+  imgsz: 640
+  device: "auto"
+  cube_side_mm: 30.0            # 标准木质方块边长（用于桌面+顶面精确 3D 几何定位）
+  top_span_range_mm: [16.0, 46.0] # 合格方块顶面的物理宽度范围（自动屏蔽鼠标/屏幕/严重遮挡）
+  table_margin_px: 18           # 掩膜外扩采样桌面的像素边距
+  height_tol_mm: 6.0            # 桌面平整度与顶面高度容差 (mm)
+  mask_erode_px: 3              # 回退模式使用的掩膜腐蚀像素
+  depth_iqr_factor: 1.5
+  min_valid_points: 30
+  require_unique_color: true    # 同色出现多个合格方块时不猜，提示后重试
+
+grasp:
+  offset_mm: [0.0, 0.0, 0.0]    # 顶面几何中心定位已消除斜视偏心，默认无需额外补偿
+  use_fixed_grasp_z: true
+  fixed_grasp_z_mm: -75.0       # 末端法兰中心稳抓桌面方块时的示例 Z 高度，必须重新测量
+  approach_offset_z_mm: 35.0    # 悬停高度偏移（-75 + 35 = -40 mm，匹配 Coboπ 实测悬停点）
+  workspace_bounds_mm:
+    x: [-450.0, 450.0]
+    y: [-350.0, 350.0]
+    z: [-100.0, 250.0]
+  default_rpy_deg: [-180.0, 0.0, -10.0]
+
+robot:
+  host: "127.0.0.1"               # PC 监听本机网卡（匹配 Coboπ 的“打开 SOCKET 1”）
+  robot_ip: "127.0.0.1"     # 仅允许该节卡控制器 IP 连入，忽略局域网其他误连
+  port: 5000
+  send_approach_pose: true      # 下发悬停点 (X, Y, -40)，Coboπ 到位后相对下降 -35 mm 抓取
+  connect_timeout_s: 30.0
+  recv_timeout_s: 30.0
+  wait_for_ack: false           # 实测 Coboπ 无需回传 DONE，发完后由操作员确认就绪再按空格
+  ack_keywords: ["DONE", "OK", "SUCCESS"]
